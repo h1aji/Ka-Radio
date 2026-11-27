@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Flash the radio firmware (4 MB flash, size map 4, DIO mode).
+# Flash the radio firmware (4 MB flash, size map 6 = 1024KB+1024KB, DIO mode).
 #
 #   ./flash.sh         boot loader + both application slots
 #   ./flash.sh full    also writes esp_init_data_default.bin and blank.bin
@@ -36,8 +36,8 @@ ESPTOOL=${ESPTOOL:-$HOME/esp/esp-open-sdk/esptool/esptool.py}
 # boot loader: BIN_PATH first, then the SDK's own bin folder
 BOOT=$BIN_PATH/boot_v1.7.bin
 [ -f "$BOOT" ] || BOOT=$SDK_PATH/bin/boot_v1.7.bin
-APP1=$BIN_PATH/upgrade/user1.4096.new.4.bin
-APP2=$BIN_PATH/upgrade/user2.4096.new.4.bin
+APP1=$BIN_PATH/upgrade/user1.4096.new.6.bin
+APP2=$BIN_PATH/upgrade/user2.4096.new.6.bin
 
 # addresses must stay in ascending order
 IMAGES=(0x00000 "$BOOT" 0x01000 "$APP1")
@@ -47,10 +47,10 @@ if [ "$1" = "full" ]; then
     INIT=$SDK_PATH/bin/esp_init_data_default.bin
     BLANK=$SDK_PATH/bin/blank.bin
     FILES+=("$INIT" "$BLANK")
-    IMAGES+=(0x7E000 "$BLANK")
+    IMAGES+=(0xFE000 "$BLANK")
 fi
 
-IMAGES+=(0x81000 "$APP2")
+IMAGES+=(0x101000 "$APP2")
 
 if [ "$1" = "full" ]; then
     IMAGES+=(0x3FC000 "$INIT" 0x3FE000 "$BLANK")

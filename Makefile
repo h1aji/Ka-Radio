@@ -65,27 +65,19 @@ LINKFLAGS_eagle.app.v6 = \
 	-Wl,--start-group					\
 	-lcirom \
 	-lcrypto	\
-	-lespconn	\
-	-lespnow	\
 	-lgcc					\
 	-lhal					\
 	-lfreertos	\
-	-ljson	\
 	-llwip	\
 	-lmain	\
 	-lmbedtls	\
 	-lmirom	\
 	-lnet80211	\
-	-lnopoll	\
 	-lopenssl	\
 	-lphy	\
 	-lpp	\
-	-lpwm	\
-	-lsmartconfig	\
 	-lspiffs	\
-	-lssl	\
 	-lwpa	\
-	-lwps	\
 	$(DEP_LIBS_eagle.app.v6)	\
 	-Wl,--end-group
 

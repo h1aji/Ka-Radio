@@ -67,7 +67,7 @@
  * download path writes the response straight to flash, uncompressed.
  */
 static const char strupd[] ICACHE_RODATA_ATTR STORE_ATTR = {
-                    "GET /h1aji/Ka-Radio/main/bin/upgrade/user%d.4096.%s.4.bin HTTP/1.1\r\n"
+                    "GET /h1aji/Ka-Radio/main/bin/upgrade/user%d.4096.%s.6.bin HTTP/1.1\r\n"
                     "Host: " OTA_HOST "\r\n"
                     "Connection: close\r\n"
                     "Cache-Control: no-cache\r\n"

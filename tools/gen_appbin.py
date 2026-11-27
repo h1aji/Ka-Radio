@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 #
-# File	: gen_appbin.py
+# File : gen_appbin.py
 # This file is part of Espressif's generate bin script.
 # Copyright (C) 2013 - 2016, Espressif Systems
 #

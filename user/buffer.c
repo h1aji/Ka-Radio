@@ -69,46 +69,47 @@ static uint32_t spiramProbeSize()
  * written in bursts and read back byte by byte, then written byte by byte and read back in bursts.
  * A mismatch means the burst packing / byte order is not what this hardware expects.
  */
-static bool spiramBurstSelfTest() {
-	uint8_t pat[37], back[37];	// 37 bytes: whole words and a partial one
-	uint32_t i, addr = 0x100;
-	bool ok = true;
+static bool spiramBurstSelfTest()
+{
+    uint8_t pat[37], back[37];  // 37 bytes: whole words and a partial one
+    uint32_t i, addr = 0x100;
+    bool ok = true;
 
-	for (i = 0; i < sizeof(pat); i++) pat[i] = (uint8_t)(0xA3 ^ (i * 29));
+    for (i = 0; i < sizeof(pat); i++) pat[i] = (uint8_t)(0xA3 ^ (i * 29));
 
-	spi_take_semaphore();
-	spi_speed_2mhz();
+    spi_take_semaphore();
+    spi_speed_2mhz();
 
-	SPIRAM_CS_LOW();
-	spi_cmd_write(0x02, addr, pat, sizeof(pat));
-	SPIRAM_CS_HIGH();
+    SPIRAM_CS_LOW();
+    spi_cmd_write(0x02, addr, pat, sizeof(pat));
+    SPIRAM_CS_HIGH();
 
-	SPIRAM_CS_LOW();
-	spi_put_char(0x03);
-	spi_put_char((addr>>16)&0xFF);
-	spi_put_char((addr>>8)&0xFF);
-	spi_put_char(addr&0xFF);
-	for (i = 0; i < sizeof(back); i++) back[i] = spi_get_char();
-	SPIRAM_CS_HIGH();
-	if (memcmp(back, pat, sizeof(pat)) != 0) ok = false;
+    SPIRAM_CS_LOW();
+    spi_put_char(0x03);
+    spi_put_char((addr>>16)&0xFF);
+    spi_put_char((addr>>8)&0xFF);
+    spi_put_char(addr&0xFF);
+    for (i = 0; i < sizeof(back); i++) back[i] = spi_get_char();
+    SPIRAM_CS_HIGH();
+    if (memcmp(back, pat, sizeof(pat)) != 0) ok = false;
 
-	for (i = 0; i < sizeof(pat); i++) pat[i] = (uint8_t)~pat[i];
+    for (i = 0; i < sizeof(pat); i++) pat[i] = (uint8_t)~pat[i];
 
-	SPIRAM_CS_LOW();
-	spi_put_char(0x02);
-	spi_put_char((addr>>16)&0xFF);
-	spi_put_char((addr>>8)&0xFF);
-	spi_put_char(addr&0xFF);
-	for (i = 0; i < sizeof(pat); i++) spi_put_char(pat[i]);
-	SPIRAM_CS_HIGH();
+    SPIRAM_CS_LOW();
+    spi_put_char(0x02);
+    spi_put_char((addr>>16)&0xFF);
+    spi_put_char((addr>>8)&0xFF);
+    spi_put_char(addr&0xFF);
+    for (i = 0; i < sizeof(pat); i++) spi_put_char(pat[i]);
+    SPIRAM_CS_HIGH();
 
-	SPIRAM_CS_LOW();
-	spi_cmd_read(0x03, addr, back, sizeof(back));
-	SPIRAM_CS_HIGH();
-	if (memcmp(back, pat, sizeof(pat)) != 0) ok = false;
+    SPIRAM_CS_LOW();
+    spi_cmd_read(0x03, addr, back, sizeof(back));
+    SPIRAM_CS_HIGH();
+    if (memcmp(back, pat, sizeof(pat)) != 0) ok = false;
 
-	spi_give_semaphore();
-	return ok;
+    spi_give_semaphore();
+    return ok;
 }
 
 void spiramInit()
