@@ -9,9 +9,7 @@
 #include "flash.h"
 #include "interface.h"
 
-#define ICACHE_STORE_TYPEDEF_ATTR __attribute__((aligned(4), packed))
 #define ICACHE_STORE_ATTR __attribute__((aligned(4)))
-#define ICACHE_RAM_ATTR __attribute__((section(".iram0.text")))
 
 // 117
 const unsigned short admix[] ICACHE_STORE_ATTR ICACHE_RODATA_ATTR = {
@@ -458,22 +456,32 @@ void ICACHE_FLASH_ATTR LoadUserCode(const unsigned short *plugin, uint16_t size)
         return;
     }
     kprintf(PSTR("plugin size %d %d\n"), size, ssize);
-    flashRead(iplugin, (uint32_t)plugin, size);
-    //  if (flashRead( iplugin,(uint32_t) plugin, size ) != 0) kprintf(PSTR("plugin read error\n"))
-    //  ;
+    if (flashRead(iplugin, (uint32_t)plugin, size) != 0) {
+        kprintf(PSTR("plugin read error\n"));
+        free(iplugin);
+        return;
+    }
     kprintf(PSTR("plugin start: %x %x %x\n"), *iplugin, *(iplugin + 1), *(iplugin + 2));
     while (i < ssize) {
         unsigned short addr, n, val;
         addr = iplugin[i++];
+        if (i >= ssize)
+            break;
         n = iplugin[i++];
         if (n & 0x8000U) { /* RLE run, replicate n samples */
             n &= 0x7FFF;
+            if (i >= ssize)
+                break;
             val = iplugin[i++];
             while (n--) {
                 WriteVS10xxRegister(addr, val);
                 //kprintf(PSTR("write %x at %x \n"),val,addr);
             }
         } else { /* Copy run, copy n samples */
+            if (i + n > ssize) {
+                kprintf(PSTR("plugin data truncated\n"));
+                break;
+            }
             while (n--) {
                 val = iplugin[i++];
                 WriteVS10xxRegister(addr, val);
