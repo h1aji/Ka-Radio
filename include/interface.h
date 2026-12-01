@@ -12,10 +12,8 @@
 #include "telnet.h"
 
 #undef PSTR
-#undef PROGMEM
+#define PSTR(s) (__extension__({static const char __c[] STORE_ATTR __attribute__((section(".irom.text"))) = {s}; &__c[0];}))
 
-#define PROGMEM  __attribute__((section(".irom.text")))
-#define PSTR(s) (__extension__({ static const char __c[] STORE_ATTR __attribute__((section(".irom.text"))) = {s}; &__c[0];}))
 #define MAXDATAT 256
 
 // Volume is intentionally never saved to flash: every boot starts at this fixed
@@ -36,7 +34,6 @@ int kasprintf(char *str, const char *format, ...);
 
 #define kprintf(fmt, ...) do {telnetWrite(printf(fmt, ##__VA_ARGS__),fmt, ##__VA_ARGS__);} while (0)
 
-// vTaskDelay(0);
 /*
 #define kprintf(fmt, ...) do {    \
     printf(fmt, ##__VA_ARGS__);   \
