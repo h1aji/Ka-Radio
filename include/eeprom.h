@@ -6,10 +6,6 @@
 
 #include "c_types.h"
 
-#define ICACHE_STORE_TYPEDEF_ATTR __attribute__((aligned(4),packed))
-#define ICACHE_STORE_ATTR __attribute__((aligned(4)))
-#define ICACHE_RAM_ATTR __attribute__((section(".iram0.text")))
-
 #define HOSTLEN     24
 
 //define for bit array in theme
